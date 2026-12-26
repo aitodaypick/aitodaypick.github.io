@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gemini API 쓴다면, 매달 크레딧 신청하세요 | 오늘의 AI 픽</title><style>
+  :root{
+    --purple:#6f50b3; --purple-deep:#553f8f; --purple-soft:#c2b6dd;
+    --purple-bg:#f5f3f9; --navy:#232536; --muted:#6e7080; --line:#e3e0eb;
+    --bg:#ffffff; --card:#ffffff; --warn-bg:#fff7ed; --warn:#9a3412;
+    --text-soft:#3d3f57; --example-bg:#faf9fc; --code:#2c2e47;
+    --placeholder:#a3a5b5; --tools-bg:rgba(255,255,255,.94);
+    --toast-bg:#1e2036; --toast-text:#ffffff; color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --purple:#b3a1de; --purple-deep:#c8bce3; --purple-soft:#6a4db0;
+    --purple-bg:#28223c; --navy:#eceaf6; --muted:#a5a3b8; --line:#373344;
+    --bg:#16151f; --card:#1e1c29; --warn-bg:#3a2417; --warn:#fdba74;
+    --text-soft:#cfcde0; --example-bg:#191724; --code:#e6e3f5;
+    --placeholder:#7d7a92; --tools-bg:rgba(22,21,31,.94);
+    --toast-bg:#eceaf6; --toast-text:#1e2036; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--navy);
+    font-family:"Paperlogy",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-weight:400;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{min-height:40px;font:inherit}
+  a{color:var(--purple-deep)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 64px}
+
+  /* header */
+  header{padding:40px 0 8px;text-align:center;position:relative}
+  .theme-toggle{
+    position:absolute;top:16px;right:0;width:44px;height:44px;min-height:44px;
+    border:1px solid var(--line);border-radius:999px;background:var(--card);
+    color:var(--purple-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;
+    padding:0;z-index:20;
+  }
+  .theme-toggle svg{width:20px;height:20px}
+  .theme-toggle .icon-sun{display:none}
+  html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+  html[data-theme="dark"] .mark,html[data-theme="dark"] .kicker .dot,
+  html[data-theme="dark"] .copy-btn,html[data-theme="dark"] .chip[aria-pressed="true"],
+  html[data-theme="dark"] .copy-all.done{background:#6a4db0}
+  .mark{
+    width:64px;height:64px;margin:0 auto 16px;border-radius:18px;
+    background:var(--purple);display:flex;align-items:center;justify-content:center;
+  }
+  .mark svg{width:36px;height:36px}
+  h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+  .tagline{margin:8px 0 0;font-size:17px;color:var(--muted)}
+  .tagline strong{color:var(--purple-deep);font-weight:700}
+  .intro{margin:18px auto 0;max-width:520px;font-size:15px;color:var(--muted)}
+  .socials{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+  .socials a{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;
+    padding:8px 16px;border:1px solid var(--line);border-radius:999px;
+    color:var(--navy);text-decoration:none;font-size:14px;font-weight:600;background:var(--card);
+  }
+  .socials a:active,.socials a:hover{border-color:var(--purple-soft);background:var(--purple-bg)}
+  .socials .handle{color:var(--muted);font-weight:500}
+
+
+  /* quick menu + free resources */
+  .quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .quick a{display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;border-radius:999px;background:var(--purple-bg);color:var(--purple-deep);text-decoration:none;font-size:14px;font-weight:700;border:1px solid var(--line)}
+  .quick a:hover,.quick a:active{border-color:var(--purple-soft)}
+  .free{margin-top:22px;border:1px solid var(--line);border-radius:20px;background:var(--purple-bg);padding:24px 22px}
+  .free h2{margin-top:0}
+  .free-grid{display:grid;gap:10px;margin-top:16px}
+  @media(min-width:720px){.free-grid{grid-template-columns:1fr 1fr}}
+  .free-item{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--navy)}
+  .free-item:hover{border-color:var(--purple-soft)}
+  .free-item .t{font-weight:800;font-size:16px}
+  .free-item .d{margin-top:4px;font-size:14px;color:var(--muted)}
+  .free-item .badge{margin-left:6px;vertical-align:2px}
+  .card,.free,footer{scroll-margin-top:150px}
+
+  /* search + filter */
+  .tools{
+    position:sticky;top:0;z-index:10;background:var(--tools-bg);
+    backdrop-filter:blur(8px);padding:16px 0 12px;margin-top:24px;
+    border-bottom:1px solid var(--line);
+  }
+  .search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card)}
+  .search:focus-within{border-color:var(--purple)}
+  .search svg{flex:none;width:18px;height:18px;color:var(--muted)}
+  .search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;padding:10px 0;color:var(--navy)}
+  .search input::placeholder{color:var(--placeholder)}
+  .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:7px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+  .count{margin:10px 2px 0;font-size:13px;color:var(--muted)}
+
+  /* cards */
+  .card{
+    border:1px solid var(--line);border-radius:20px;background:var(--card);
+    padding:26px 22px 22px;margin-top:22px;
+  }
+  .card[hidden]{display:none}
+  .kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--purple-deep)}
+  .kicker .dot{width:22px;height:22px;border-radius:7px;background:var(--purple);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .kicker .dot svg{width:13px;height:13px}
+  .kicker .date{margin-left:auto;color:var(--muted);font-weight:500}
+  h2{margin:12px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .lead{margin:10px 0 0;font-size:15px;color:var(--text-soft)}
+  .bignum{display:flex;align-items:baseline;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .bignum .num{font-size:52px;font-weight:800;color:var(--purple);letter-spacing:-.03em;line-height:1}
+  .bignum .unit{font-size:16px;font-weight:700}
+  .bignum .sub{font-size:14px;color:var(--muted)}
+
+  ul.facts{margin:16px 0 0;padding:0;list-style:none}
+  ul.facts li{position:relative;padding:5px 0 5px 26px;font-size:15px}
+  ul.facts li::before{
+    content:"";position:absolute;left:2px;top:11px;width:14px;height:14px;border-radius:4px;
+    background:var(--purple-bg);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f50b3' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+    background-size:10px;background-repeat:no-repeat;background-position:center;
+  }
+  ul.facts strong{font-weight:700}
+  .note{
+    margin-top:16px;background:var(--purple-bg);border-radius:12px;
+    padding:12px 14px;font-size:14px;color:var(--text-soft);
+  }
+  .note.warn{background:var(--warn-bg);color:var(--warn)}
+  .note strong{color:var(--purple-deep)}
+  .note.warn strong{color:var(--warn)}
+
+  /* dictionary lists */
+  ol.terms{margin:18px 0 0;padding:0;list-style:none;counter-reset:term}
+  ol.terms li{padding:14px 0;border-top:1px solid var(--line)}
+  ol.terms li:first-child{border-top:0;padding-top:4px}
+  .term-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .term-no{
+    flex:none;width:24px;height:24px;border-radius:8px;background:var(--purple-bg);
+    color:var(--purple-deep);font-size:13px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;align-self:center;
+  }
+  .term-ko{font-size:17px;font-weight:800}
+  .term-en{font-size:15px;font-weight:600;color:var(--purple-deep)}
+  .term-gloss{font-size:14px;color:var(--muted)}
+  .example{
+    display:flex;align-items:center;gap:8px;margin-top:10px;
+    background:var(--example-bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;
+  }
+  .example code{
+    flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13.5px;line-height:1.45;word-break:break-word;color:var(--code);
+  }
+  .copy-btn{
+    flex:none;border:0;border-radius:9px;background:var(--purple);color:#fff;
+    font-size:13px;font-weight:700;padding:0 14px;cursor:pointer;min-height:38px;
+  }
+  .copy-btn:active{background:var(--purple-deep)}
+  .copy-btn.done{background:#15803d}
+  .copy-all{
+    margin-top:16px;width:100%;border:1.5px solid var(--purple);background:var(--card);
+    color:var(--purple-deep);border-radius:12px;font-size:15px;font-weight:700;
+    padding:10px;cursor:pointer;min-height:46px;
+  }
+  .copy-all.done{background:var(--purple);color:#fff}
+
+  /* price table */
+  .price{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .price .row{display:flex;align-items:center;gap:10px;padding:13px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .price .row:first-child{border-top:0}
+  .price .plan{font-weight:800;font-size:16px;min-width:64px}
+  .price .amount{font-size:20px;font-weight:800;color:var(--purple)}
+  .price .amount small{font-size:13px;color:var(--muted);font-weight:600}
+  .price .desc{margin-left:auto;font-size:13.5px;color:var(--muted);text-align:right}
+  .price-cap{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+
+  ol.steps{margin:16px 0 0;padding-left:22px;font-size:15px}
+  ol.steps li{padding:3px 0}
+  h3{margin:22px 0 0;font-size:16px;font-weight:800}
+
+  .source{
+    margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);
+    font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;
+  }
+  .source a{font-weight:600;text-decoration:none;word-break:break-all}
+  .source a:hover{text-decoration:underline}
+  .badge{
+    display:inline-block;background:var(--warn-bg);color:var(--warn);
+    font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;
+  }
+
+  .empty{display:none;text-align:center;padding:56px 20px;color:var(--muted)}
+  .empty.show{display:block}
+  .empty .big{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer .socials{margin-top:0;margin-bottom:18px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--toast-bg);color:var(--toast-text);
+    font-size:14px;font-weight:600;border-radius:999px;padding:11px 20px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+    max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:720px){
+    h1{font-size:42px}
+    .card{padding:32px 32px 26px}
+    h2{font-size:27px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .toast{transition:none}
+  }
+</style></head><body><main><p><a href="../">오늘의 AI 픽 홈으로</a></p><article class="card" id="aistudio" data-cat="tool" data-search="google ai studio 구글 제미나이 gemini api 크레딧 pro ultra claim monthly credits">
+      <p class="kicker"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>도구·가격 · Google AI Studio<span class="date">2026-12-25 확인</span></p>
+      <h2>Gemini API 쓴다면, 매달 크레딧 신청하세요</h2>
+      <p class="lead"><strong>API 사용자만 해당해요.</strong> 제미나이 앱 사용량이 아니라, Google AI Studio에서 쓰는 Gemini API 요금에 적용되는 크레딧이에요.</p>
+      <div class="bignum"><span class="num">$10</span><span class="unit">/월 크레딧</span><span class="sub">Google AI Pro 기준</span></div>
+
+      <div class="price">
+        <div class="row"><span class="plan">Pro</span><span class="amount">$10<small> /월</small></span><span class="desc">각 크레딧 12개월 유효</span></div>
+        <div class="row"><span class="plan">Ultra 5x</span><span class="amount">$40<small> /월</small></span><span class="desc">각 크레딧 12개월 유효</span></div>
+        <div class="row"><span class="plan">Ultra 20x</span><span class="amount">$100<small> /월</small></span><span class="desc">각 크레딧 12개월 유효</span></div>
+      </div>
+
+      <ul class="facts">
+        <li><strong>개인 @gmail.com 주 구독자만</strong> 해당해요. 가족 구성원·AI Plus·Workspace는 제외예요.</li>
+        <li>선불 잔액이 $0이면 크레딧이 차감되지 않아요. 지출 상한을 설정할 수 있어요.</li>
+      </ul>
+
+      <h3>이렇게 신청하세요</h3>
+      <ol class="steps">
+        <li>AI Studio 왼쪽 메뉴에서 “Claim monthly credits” 선택</li>
+        <li>프로젝트와 API 키 선택</li>
+        <li>처음에는 보통 선불 $5를 먼저 충전한 뒤 “Redeem and Continue”</li>
+        <li>자동 적용 체크는 켜 둔 채로 두기</li>
+      </ol>
+
+      <p class="source">출처
+        <a href="https://aistudio.google.com/learn/claim-google-ai-plan-credits-in-ai-studio" target="_blank" rel="noopener">Google AI Studio 공식 안내</a>
+        <span>· 2026-12-25 확인</span>
+      </p>
+    </article></main><script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><script>
+(function(){
+  "use strict";
+
+  /* ---------- 다크모드 ---------- */
+  var themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if(themeBtn){
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      themeBtn.setAttribute("aria-label", dark ? "라이트모드로 전환" : "다크모드로 전환");
+    }
+  }
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("aitp-theme", next); } catch(e){}
+      syncThemeBtn();
+    });
+  }
+  syncThemeBtn();
+
+  /* ---------- 복사 ---------- */
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, btn, doneLabel){
+    function done(ok){
+      if(ok){
+        showToast("복사됐어요. 그대로 붙여넣으세요.");
+        if(btn){
+          var original = btn.textContent;
+          btn.textContent = doneLabel || "복사됨";
+          btn.classList.add("done");
+          setTimeout(function(){
+            btn.textContent = original;
+            btn.classList.remove("done");
+          }, 1600);
+        }
+      } else {
+        showToast("복사가 안 됐어요. 문장을 길게 눌러 복사해 주세요.");
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ done(true); },
+        function(){ done(fallbackCopy(text)); }
+      );
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  var copyBtns = document.querySelectorAll(".copy-btn[data-copy]");
+  for(var i=0;i<copyBtns.length;i++){
+    (function(btn){
+      btn.addEventListener("click", function(){
+        copyText(btn.getAttribute("data-copy"), btn, "복사됨 ✓");
+      });
+    })(copyBtns[i]);
+  }
+
+  var examples = [
+    "close-up of a coffee cup on a wooden table",
+    "wide shot of a small cafe interior",
+    "eye-level portrait of a woman smiling",
+    "low angle shot of a tall building",
+    "high angle shot of a desk with a laptop",
+    "top-down flat lay of breakfast on a table",
+    "rule of thirds composition, subject on the left",
+    "negative space, minimal poster background",
+    "shallow depth of field, blurred city lights"
+  ];
+  var copyAll = document.getElementById("copy-all-composition");
+  if(copyAll){
+    copyAll.addEventListener("click", function(){
+      copyText(examples.join("\n"), copyAll, "9개 복사됐어요 ✓");
+    });
+  }
+
+
+  var motionExamples = [
+    "typewriter effect, letters appear one by one with a blinking cursor",
+    "count-up animation from 0 to 100 in 1 second",
+    "mask reveal, headline rises from behind an invisible line",
+    "stagger reveal, each line appears 0.1s after the previous",
+    "pop-in animation on the keyword, slight overshoot",
+    "slide-in from the left, ease-out",
+    "fade-in over 0.5 seconds",
+    "underline draw animation under the deadline",
+    "highlight sweep across the key sentence"
+  ];
+  var copyAllMotion = document.getElementById("copy-all-motion");
+  if(copyAllMotion){
+    copyAllMotion.addEventListener("click", function(){
+      copyText(motionExamples.join("\n"), copyAllMotion, "9개 복사됐어요 ✓");
+    });
+  }
+
+  /* ---------- 검색·분류 필터 ---------- */
+  var input = document.getElementById("q");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var count = document.getElementById("count");
+  var empty = document.getElementById("empty");
+  var activeCat = "all";
+
+  function applyFilter(){
+    var q = (input.value || "").trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(card){
+      var catOk = (activeCat === "all" || card.getAttribute("data-cat") === activeCat);
+      var hay = ((card.getAttribute("data-search") || "") + " " + card.textContent).toLowerCase();
+      var qOk = (!q || hay.indexOf(q) !== -1);
+      var visible = catOk && qOk;
+      card.hidden = !visible;
+      if(visible) shown++;
+    });
+    empty.classList.toggle("show", shown === 0);
+    count.textContent = q || activeCat !== "all"
+      ? shown + "개 편이 보여요"
+      : "전체 " + cards.length + "개 편";
+  }
+
+  input.addEventListener("input", applyFilter);
+  chips.forEach(function(chip){
+    chip.addEventListener("click", function(){
+      activeCat = chip.getAttribute("data-cat");
+      chips.forEach(function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      applyFilter();
+    });
+  });
+
+  var quickLinks=document.querySelectorAll(".quick a, .free-item");
+  quickLinks.forEach(function(a){a.addEventListener("click",function(){input.value="";activeCat="all";chips.forEach(function(c){c.setAttribute("aria-pressed",c.getAttribute("data-cat")==="all"?"true":"false");});applyFilter();});});
+  applyFilter();
+})();
+</script></body></html>
