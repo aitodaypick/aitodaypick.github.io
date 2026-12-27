@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 영상, 카메라 이름 9개만 알면 요청이 쉬워져요 | 오늘의 AI 픽</title><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><title>AI 영상, 카메라 이름 9개만 알면 요청이 쉬워져요 | 오늘의 AI 픽</title><style>
   :root{
     --purple:#6f50b3; --purple-deep:#553f8f; --purple-soft:#c2b6dd;
     --purple-bg:#f5f3f9; --navy:#232536; --muted:#6e7080; --line:#e3e0eb;
@@ -218,7 +218,7 @@
       <p class="kicker"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>이름 사전 · 카메라<span class="date">2026-12-26 확인</span></p>
       <h2>AI 영상, 카메라 이름 9개만 알면 요청이 쉬워져요</h2>
       <p class="lead">"움직여줘" 대신 이름으로 시켜 보세요. 복사해서 바로 쓸 수 있게 예시 문장을 모았어요.</p>
-      <ol class="terms">
+      <button type="button" class="copy-all" id="copy-all-camera" style="margin:0 0 16px">예시 문장 9개 한 번에 복사</button><ol class="terms">
         <li><div class="term-head"><span class="term-no">1</span><span class="term-ko">팬</span><span class="term-en">pan</span><span class="term-gloss">화면이 옆으로 흘러요</span></div><div class="example"><code>slow pan to the right across the city skyline</code><button type="button" class="copy-btn" data-copy="slow pan to the right across the city skyline">복사</button></div></li>
         <li><div class="term-head"><span class="term-no">2</span><span class="term-ko">틸트</span><span class="term-en">tilt</span><span class="term-gloss">위아래로 기울어요</span></div><div class="example"><code>tilt up slowly from the street to the sky</code><button type="button" class="copy-btn" data-copy="tilt up slowly from the street to the sky">복사</button></div></li>
         <li><div class="term-head"><span class="term-no">3</span><span class="term-ko">줌 인</span><span class="term-en">zoom in</span><span class="term-gloss">렌즈로 당겨요</span></div><div class="example"><code>slow zoom in on the subject's face</code><button type="button" class="copy-btn" data-copy="slow zoom in on the subject's face">복사</button></div></li>
@@ -231,7 +231,7 @@
       </ol>
       <p class="note">저장해 두고 AI 영상 만들 때 꺼내 보세요.</p>
       <p class="source">출처 <span>표준 카메라 움직임 명칭 · 2026-12-26 확인</span></p>
-    </article></main><script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><script>
+    </article></main><script>
 (function(){
   "use strict";
 
@@ -346,6 +346,16 @@
   if(copyAllMotion){
     copyAllMotion.addEventListener("click", function(){
       copyText(motionExamples.join("\n"), copyAllMotion, "9개 복사됐어요 ✓");
+    });
+  }
+
+  
+  var copyAllCamera = document.getElementById("copy-all-camera");
+  if(copyAllCamera){
+    copyAllCamera.addEventListener("click", function(){
+      var lines = [];
+      for(var j=0;j<copyBtns.length;j++){ lines.push((j+1)+") "+copyBtns[j].getAttribute("data-copy")); }
+      copyText(lines.join("\n"), copyAllCamera, "9개 복사됐어요 \u2713");
     });
   }
 
