@@ -12,12 +12,14 @@ section{border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:
 h2{margin:0 0 12px;font-size:22px}.copy{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
 .copy p{margin:0;flex:1}.copy button{flex:none;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:700;padding:9px 16px;cursor:pointer}
 a{color:var(--deep);font-weight:700}.warn{background:#fff7ed;border-color:#fed7aa}
+.copy-all{display:block;width:100%;border:0;border-radius:999px;background:var(--purple);color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:14px 18px;margin-top:12px;cursor:pointer}
 </style></head><body><main class="wrap">
 <a class="back" href="../">← 상세노트 목록</a>
 <h1>지메일 AI 스위치, 하나만 껐다면 두 곳 더 있어요</h1>
 <p class="lead">기본설정 18번째 옵션(2026-12-27 기준)에는 스마트 기능 체크박스가, 바로 아래 19번째 옵션에는 Workspace 스마트 기능 설정 관리 버튼이 보여요. 19번째 버튼을 열면 스위치 두 개가 더 나오고, 세 설정은 각각 따로 동작해요. 2026-12-27에 제 계정을 직접 열어 보니 세 설정 모두 켜져 있었어요.</p>
 
 <section><h2>1. 확인 순서 복사하기</h2>
+<button class="copy-all" data-copy-all>확인 순서 전체 복사</button>
 <div class="copy"><p>PC Gmail 설정 &gt; 모든 설정 보기 &gt; 기본설정 18번째 옵션(2026-12-27 기준)에서 스마트 기능 체크박스 상태를 확인하세요.</p><button data-copy>복사</button></div>
 <div class="copy"><p>같은 화면 19번째 옵션의 Workspace 스마트 기능 설정 관리 버튼을 열어 Google Workspace의 스마트 기능과 다른 Google 제품의 스마트 기능 두 스위치를 각각 확인하세요.</p><button data-copy>복사</button></div>
 <div class="copy"><p>끄기 전에, 끄면 사라지는 기능을 먼저 확인하세요.</p><button data-copy>복사</button></div>
@@ -42,6 +44,14 @@ a{color:var(--deep);font-weight:700}.warn{background:#fff7ed;border-color:#fed7a
 </section>
 </main>
 <script>
+document.querySelectorAll('[data-copy-all]').forEach(function(b){b.addEventListener('click',function(){
+  var t=[
+    '1) PC Gmail 설정 > 모든 설정 보기 > 기본설정 18번째 옵션(2026-12-27 기준)에서 스마트 기능 체크박스 상태를 확인하세요.',
+    '2) 같은 화면 19번째 옵션의 Workspace 스마트 기능 설정 관리 버튼을 열어 Google Workspace의 스마트 기능과 다른 Google 제품의 스마트 기능 두 스위치를 각각 확인하세요.',
+    '3) 끄기 전에, 끄면 사라지는 기능을 먼저 확인하세요.'
+  ].join('\n');
+  navigator.clipboard.writeText(t).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='확인 순서 전체 복사'},1500)});
+})});
 document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
   var t=b.parentElement.querySelector('p').innerText;
   navigator.clipboard.writeText(t).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500)});
