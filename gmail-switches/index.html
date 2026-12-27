@@ -1,17 +1,21 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!== "dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>지메일 AI 스위치, 하나만 껐다면 두 곳 더 있어요 | 오늘의 AI 픽</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
 <style>
-:root{--purple:#6f50b3;--deep:#553f8f;--bg:#f5f3f9;--ink:#232536;--muted:#6e7080;--line:#e3e0eb}
-*{box-sizing:border-box}body{margin:0;font-family:"Paperlogy",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6}
+:root{--purple:#6f50b3;--deep:#553f8f;--bg:#f5f3f9;--ink:#232536;--muted:#6e7080;--line:#e3e0eb;--page:#ffffff;--card:#ffffff;--warn-bg:#fff7ed;--warn-line:#fed7aa;color-scheme:light}
+html[data-theme="dark"]{--purple:#6a4db0;--deep:#c8bce3;--bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;--page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--purple:#6a4db0;--deep:#c8bce3;--bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;--page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);font-family:"Paperlogy",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
 .back{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px}
 h1{font-size:32px;line-height:1.25;margin:26px 0 8px}.lead{color:var(--muted)}
-section{border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
 h2{margin:0 0 12px;font-size:22px}.copy{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
 .copy p{margin:0;flex:1}.copy button{flex:none;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:700;padding:9px 16px;cursor:pointer}
-a{color:var(--deep);font-weight:700}.warn{background:#fff7ed;border-color:#fed7aa}
+a{color:var(--deep);font-weight:700}.warn{background:var(--warn-bg);border-color:var(--warn-line)}
 .copy-all{display:block;width:100%;border:0;border-radius:999px;background:var(--purple);color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:14px 18px;margin-top:12px;cursor:pointer}
 </style></head><body><main class="wrap">
 <a class="back" href="../">← 상세노트 목록</a>
