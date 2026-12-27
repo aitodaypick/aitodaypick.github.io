@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 이미지, 구도 이름 9개만 알면 요청이 쉬워져요 | 오늘의 AI 픽</title><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><title>AI 이미지, 구도 이름 9개만 알면 요청이 쉬워져요 | 오늘의 AI 픽</title><style>
   :root{
     --purple:#6f50b3; --purple-deep:#553f8f; --purple-soft:#c2b6dd;
     --purple-bg:#f5f3f9; --navy:#232536; --muted:#6e7080; --line:#e3e0eb;
@@ -219,7 +219,7 @@
       <h2>AI 이미지, 구도 이름 9개만 알면 요청이 쉬워져요</h2>
       <p class="lead">이미지 생성 도구에 구도를 설명하기 어려웠다면, 영어 이름을 그대로 붙여넣어 보세요. 특정 도구 전용이 아니라 대부분 통하는 사진 용어예요.</p>
 
-      <ol class="terms">
+      <button type="button" class="copy-all" id="copy-all-composition" style="margin:0 0 16px">예시 문장 9개 한 번에 복사</button><ol class="terms">
         <li>
           <div class="term-head"><span class="term-no">1</span><span class="term-ko">클로즈업</span><span class="term-en">close-up</span><span class="term-gloss">크게, 디테일 강조</span></div>
           <div class="example"><code>close-up of a coffee cup on a wooden table</code><button type="button" class="copy-btn" data-copy="close-up of a coffee cup on a wooden table">복사</button></div>
@@ -257,15 +257,13 @@
           <div class="example"><code>shallow depth of field, blurred city lights</code><button type="button" class="copy-btn" data-copy="shallow depth of field, blurred city lights">복사</button></div>
         </li>
       </ol>
-
-      <button type="button" class="copy-all" id="copy-all-composition">예시 문장 9개 한 번에 복사</button>
       <p class="note">용어를 넣어도 결과가 보장되지는 않아요. 모델마다 반응이 달라서, 안 되면 카메라 위치를 문장으로 풀어 써 보세요.</p>
       <p class="source">출처
         <a href="https://blog.google/products-and-platforms/products/gemini/prompting-tips-nano-banana-pro/" target="_blank" rel="noopener">Google Nano Banana Pro 프롬프트 팁</a>
         <a href="https://developers.openai.com/api/docs/guides/image-prompting.md" target="_blank" rel="noopener">OpenAI 이미지 프롬프팅 가이드</a>
         <span>· 2026-12-25 확인</span>
       </p>
-    </article></main><script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script><script>
+    </article></main><script>
 (function(){
   "use strict";
 
@@ -360,7 +358,7 @@
   var copyAll = document.getElementById("copy-all-composition");
   if(copyAll){
     copyAll.addEventListener("click", function(){
-      copyText(examples.join("\n"), copyAll, "9개 복사됐어요 ✓");
+      copyText(examples.map(function(e,i){return (i+1)+") "+e;}).join("\n"), copyAll, "9개 복사됐어요 ✓");
     });
   }
 
