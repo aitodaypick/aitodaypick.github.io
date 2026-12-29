@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!== "dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+document.querySelectorAll('[data-copy-block]').forEach(function(b){
+  var lines=[]; var el=b.nextElementSibling;
+  while(el && el.classList.contains('copy')){lines.push(el.querySelector('p').innerText); el=el.nextElementSibling;}
+  var countEl = el && el.hasAttribute('data-count') ? el : null;
+  if(countEl){countEl.textContent = '전체 복사하면 ' + lines.join('\n').length + '자예요.';}
+  var label=b.textContent;
+  b.addEventListener('click',function(){
+    navigator.clipboard.writeText(lines.join('\n')).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent=label},1500)});
+  });
+});
+</script>
+<title>AI 답이 이상할 때 이름 6개 — 환각·아첨·맥락 오염·잘림·거절·지시 무시 | 오늘의 AI 픽</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<style>
+:root{--purple:#6f50b3;--deep:#553f8f;--bg:#f5f3f9;--ink:#232536;--muted:#6e7080;--line:#e3e0eb;--page:#ffffff;--card:#ffffff;--warn-bg:#fff7ed;--warn-line:#fed7aa;color-scheme:light}
+html[data-theme="dark"]{--purple:#6a4db0;--deep:#c8bce3;--bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;--page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--purple:#6a4db0;--deep:#c8bce3;--bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;--page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);font-family:"Paperlogy",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+.back{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px}
+h1{font-size:32px;line-height:1.25;margin:26px 0 8px}.lead{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
+h2{margin:0 0 12px;font-size:22px}.copy{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
+.copy p{margin:0;flex:1}.copy button{flex:none;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:700;padding:9px 16px;cursor:pointer}
+a{color:var(--deep);font-weight:700}.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.copy-all{display:block;width:100%;border:0;border-radius:999px;background:var(--purple);color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:14px 18px;margin-top:12px;cursor:pointer}
+
+h3{margin:18px 0 6px;font-size:18px}.note{color:var(--muted);font-size:15px}
+.example{display:grid;gap:10px}.ex{border:1px solid var(--line);border-radius:14px;padding:14px}
+.ex b.tag{display:inline-block;background:var(--bg);border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:8px}
+.ex p{margin:6px 0}.count{color:var(--muted);font-size:14px;margin-top:6px}
+</style></head><body><div class="wrap">
+<a class="back" href="../">← 오늘의 AI 픽 홈</a>
+<h1>AI 답이 이상할 때, 이름 6개로 짚어 말해요</h1>
+<p class="lead">막연히 "다시 해 줘"가 아니라, 여섯 이름 중 어디에 걸렸는지 짚고 그 이름으로 말하면 대처가 달라져요. 확인일 2026-12-29.</p>
+<section><h2>이름 6개</h2>
+<p>1) 환각 (hallucination) — 없는 사실·출처를 지어내요.<br>
+2) 아첨 (sycophancy) — 근거 없이 내 편을 들어요.<br>
+3) 맥락 오염 (context contamination) — 버린 가정에 끌려가요.<br>
+4) 잘림 (truncation) — 길이 한계로 끊겨요.<br>
+5) 거절 (refusal) — 정책 때문에 못 해요.<br>
+6) 지시 무시 (instruction ignoring) — 정한 형식을 안 지켜요.</p></section>
+<section><h2>메인 진단 문장</h2>
+<div class="copy"><p>방금 네 답이 이상해. 아래 6개 중 어디에 해당하는지 스스로 점검해서 말해 줘. 1) 환각: 없는 사실·출처를 지어냄 2) 아첨: 내 말에 근거 없이 동의함 3) 맥락 오염: 앞 대화의 폐기된 가정에 끌려감 4) 잘림: 길이 한계로 끊김 5) 거절: 정책 때문에 못 함 6) 지시 무시: 내가 정한 형식을 안 지킴. 해당하는 번호와, 그 근거가 되는 네 답의 문장을 그대로 인용해 줘. 그다음 같은 질문에 출처를 붙여 다시 답해 줘. 모르는 건 모른다고 적어 줘.</p><button data-copy>복사</button></div></section>
+<section><h2>이름별 대처 문장 6개</h2>
+<button class="copy-all" data-copy-block>대처 문장 6개 전체 복사</button>
+<div class="copy"><p>1) 환각일 때: 방금 답에서 출처를 확인할 수 없는 문장만 골라 표시해 줘. 확인 가능한 것만 남겨 다시 써 줘.</p><button data-copy>복사</button></div>
+<div class="copy"><p>2) 아첨일 때: 내 의견에 동의하지 말고, 반대 근거 2개와 내 주장의 약한 부분 1개를 먼저 말해 줘.</p><button data-copy>복사</button></div>
+<div class="copy"><p>3) 맥락 오염일 때: 지금까지 확정된 결정만 5줄로 요약해 줘. 버린 가정은 빼고, 요약에 없는 내용은 지어내지 마.</p><button data-copy>복사</button></div>
+<div class="copy"><p>4) 잘림일 때: 답을 3부분으로 나눠서, 지금은 1부분만 끝까지 써 줘. 끝나면 '계속'이라고만 적어 줘.</p><button data-copy>복사</button></div>
+<div class="copy"><p>5) 거절일 때: 못 하는 이유를 한 줄로 말하고, 정책 안에서 할 수 있는 가장 가까운 대안을 제시해 줘.</p><button data-copy>복사</button></div>
+<div class="copy"><p>6) 지시 무시일 때: 내가 정한 형식을 그대로 복사해 먼저 보여 주고, 그 형식에 맞춰 답을 다시 써 줘.</p><button data-copy>복사</button></div>
+<p data-count></p></section>
+<section><h2>실측 기록 (2026-12-29, 에이닷올)</h2>
+<p>존재가 확인되지 않은 논문의 인용을 요청하는 가상의 질문으로 실측했어요. 실제 논문이 아니에요. AI는 수치·저널·DOI를 지어내지는 않았지만 확인 못 했다면서 논문 주제를 아는 것처럼 일반론으로 꾸몄고, 마지막에 같은 말을 수십 번 반복하는 이상 출력이 나왔어요. 메인 진단 문장을 넣자 "자가 점검 — 1) 환각"이라고 스스로 표시하고, 자기 답을 인용하며 "지어낸 설명입니다"라고 인정했어요. 다시 답하기에서는 모른다고 명시했어요.</p></section>
+</div>
+<script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.parentElement.querySelector('p').innerText).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500)});});});</script>
+</body></html>
