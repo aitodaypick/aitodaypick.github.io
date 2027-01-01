@@ -247,6 +247,17 @@
   <nav class="socials" aria-label="채널 링크"><a href="https://www.instagram.com/ai.today.pick" target="_blank" rel="noopener">인스타그램 <span class="handle">@ai.today.pick</span></a><a href="https://www.threads.com/@ai.today.pick" target="_blank" rel="noopener">스레드 <span class="handle">@ai.today.pick</span></a><a href="https://www.youtube.com/@aitodaypick" target="_blank" rel="noopener">유튜브 <span class="handle">@aitodaypick</span></a></nav></header>
 
 
+  <section class="free" id="workflows" aria-label="실전 워크플로우 모음">
+    <p class="kicker">실전 워크플로우 · 코드 &amp; 스킬</p>
+    <h2>복사해서 바로 쓰는 검사 코드와 미니 스킬</h2>
+    <p class="lead">영상에서 공개한 정규식 코드, 교정 규칙, 1파일 미니 스킬을 한곳에 모았어요.</p>
+    <div class="free-grid">
+      <!-- AITP:WORKFLOWS:START -->
+      <a class="free-item" id="not-a-but-b-4" href="not-a-but-b-4/"><span class="t">'A가 아니라 B다' 문장은 검사기가 4곳에서 막습니다</span><div class="d">정규식 코드 스니펫 · 복붙 교정 규칙 2줄 · 1파일 미니 스킬(SKILL.md) 무료 복사</div></a>
+      <!-- AITP:WORKFLOWS:END -->
+    </div>
+  </section>
+
   <section class="free" id="free" aria-label="무료 자료 모음">
     <p class="kicker">무료 자료 모음</p>
     <h2>지금 받을 수 있는 무료 혜택</h2>
@@ -441,37 +452,39 @@
   var empty = document.getElementById("empty");
   var activeCat = "all";
 
-  function applyFilter(){
-    var q = (input.value || "").trim().toLowerCase();
-    var shown = 0;
-    cards.forEach(function(card){
-      var catOk = (activeCat === "all" || card.getAttribute("data-cat") === activeCat);
-      var hay = ((card.getAttribute("data-search") || "") + " " + card.textContent).toLowerCase();
-      var qOk = (!q || hay.indexOf(q) !== -1);
-      var visible = catOk && qOk;
-      card.hidden = !visible;
-      if(visible) shown++;
-    });
-    empty.classList.toggle("show", shown === 0);
-    count.textContent = q || activeCat !== "all"
-      ? shown + "개 편이 보여요"
-      : "전체 " + cards.length + "개 편";
-  }
-
-  input.addEventListener("input", applyFilter);
-  chips.forEach(function(chip){
-    chip.addEventListener("click", function(){
-      activeCat = chip.getAttribute("data-cat");
-      chips.forEach(function(c){
-        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+  if(input && count && empty){
+    function applyFilter(){
+      var q = (input.value || "").trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function(card){
+        var catOk = (activeCat === "all" || card.getAttribute("data-cat") === activeCat);
+        var hay = ((card.getAttribute("data-search") || "") + " " + card.textContent).toLowerCase();
+        var qOk = (!q || hay.indexOf(q) !== -1);
+        var visible = catOk && qOk;
+        card.hidden = !visible;
+        if(visible) shown++;
       });
-      applyFilter();
-    });
-  });
+      empty.classList.toggle("show", shown === 0);
+      count.textContent = q || activeCat !== "all"
+        ? shown + "개 편이 보여요"
+        : "전체 " + cards.length + "개 편";
+    }
 
-  var quickLinks=document.querySelectorAll(".quick a, .free-item");
-  quickLinks.forEach(function(a){a.addEventListener("click",function(){input.value="";activeCat="all";chips.forEach(function(c){c.setAttribute("aria-pressed",c.getAttribute("data-cat")==="all"?"true":"false");});applyFilter();});});
-  applyFilter();
+    input.addEventListener("input", applyFilter);
+    chips.forEach(function(chip){
+      chip.addEventListener("click", function(){
+        activeCat = chip.getAttribute("data-cat");
+        chips.forEach(function(c){
+          c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+        });
+        applyFilter();
+      });
+    });
+
+    var quickLinks=document.querySelectorAll(".quick a, .free-item");
+    quickLinks.forEach(function(a){a.addEventListener("click",function(){input.value="";activeCat="all";chips.forEach(function(c){c.setAttribute("aria-pressed",c.getAttribute("data-cat")==="all"?"true":"false");});applyFilter();});});
+    applyFilter();
+  }
 })();
 </script>
 </body>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<meta name="description" content="'A가 아니라 B다' 문장을 제목·소제목·볼드·검색 설명 4곳에서 자동 차단하는 파이썬 정규식, 복붙 교정 규칙 2줄, 1파일 미니 스킬(SKILL.md).">
+<link rel="icon" href="data:,">
+<title>'A가 아니라 B다' 문장은 검사기가 4곳에서 막습니다 | 오늘의 AI 픽</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<style>
+:root{
+  --purple:#6f50b3;--deep:#553f8f;--purple-soft:#c2b6dd;
+  --bg:#f5f3f9;--ink:#232536;--muted:#6e7080;--line:#e3e0eb;
+  --page:#ffffff;--card:#ffffff;--warn-bg:#fff7ed;--warn-line:#fed7aa;--warn-ink:#9a3412;
+  --pos-bg:#ecfdf5;--pos-line:#a7f3d0;--pos-ink:#14532d;
+  --code-bg:#18181b;--code-line:#323238;--code-ink:#f4f4f2;--code-muted:#a2a2aa;--code-accent:#e8a63a;
+  --toast-bg:#1e2036;--toast-text:#ffffff;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --purple:#6a4db0;--deep:#c8bce3;--purple-soft:#6a4db0;
+  --bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;
+  --page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;--warn-ink:#fdba74;
+  --pos-bg:#132a21;--pos-line:#245240;--pos-ink:#86efac;
+  --code-bg:#141416;--code-line:#35353b;--code-ink:#f4f4f2;--code-muted:#a2a2aa;--code-accent:#e8a63a;
+  --toast-bg:#eceaf6;--toast-text:#1e2036;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --purple:#6a4db0;--deep:#c8bce3;--purple-soft:#6a4db0;
+    --bg:#28223c;--ink:#eceaf6;--muted:#a5a3b8;--line:#373344;
+    --page:#16151f;--card:#1e1c29;--warn-bg:#3a2417;--warn-line:#7c4a2d;--warn-ink:#fdba74;
+    --pos-bg:#132a21;--pos-line:#245240;--pos-ink:#86efac;
+    --code-bg:#141416;--code-line:#35353b;--code-ink:#f4f4f2;--code-muted:#a2a2aa;--code-accent:#e8a63a;
+    --toast-bg:#eceaf6;--toast-text:#1e2036;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--page);
+  font-family:"Paperlogy",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+}
+.wrap{max-width:760px;margin:0 auto;padding:24px 20px 72px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{
+  display:inline-flex;align-items:center;min-height:42px;
+  background:var(--purple);color:#fff;text-decoration:none;
+  font-weight:700;border-radius:999px;padding:9px 18px;font-size:15px;
+}
+.theme-toggle{
+  width:42px;height:42px;min-height:42px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);color:var(--deep);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+.kicker{
+  display:inline-block;margin:24px 0 0;padding:4px 12px;border-radius:999px;
+  background:var(--bg);color:var(--deep);font-size:13px;font-weight:700;
+}
+h1{font-size:31px;line-height:1.25;margin:12px 0 10px;font-weight:800;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0;font-size:15.5px}
+
+.quick-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.quick-nav a{
+  display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;
+  border-radius:999px;background:var(--bg);border:1px solid var(--line);
+  color:var(--deep);text-decoration:none;font-size:14px;font-weight:700;
+}
+.quick-nav a:hover{border-color:var(--purple-soft)}
+
+section{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:22px;margin-top:20px;scroll-margin-top:20px;
+}
+h2{margin:0 0 10px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+h3{margin:18px 0 8px;font-size:17px;font-weight:800}
+.note{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+a{color:var(--deep);font-weight:700}
+
+.copy{
+  display:flex;gap:10px;align-items:flex-start;background:var(--bg);
+  border-radius:14px;padding:14px;margin-top:10px;
+}
+.copy p{margin:0;flex:1;font-size:15px}
+.copy button,.btn-sm{
+  flex:none;border:0;border-radius:999px;background:var(--purple);color:#fff;
+  font-family:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;
+  cursor:pointer;min-height:36px;
+}
+.copy button.done,.btn-sm.done,.copy-all.done{background:#15803d}
+.copy-all{
+  display:block;width:100%;border:0;border-radius:999px;background:var(--purple);
+  color:#fff;font-family:inherit;font-size:16px;font-weight:700;
+  padding:13px 18px;margin-top:12px;cursor:pointer;min-height:46px;
+}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn-row .copy-all{flex:1 1 220px;margin-top:0}
+.btn-outline{
+  flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center;
+  min-height:46px;padding:12px 16px;border-radius:999px;
+  border:1.5px solid var(--purple);background:transparent;color:var(--deep);
+  font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;
+}
+
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.zone-pill{
+  padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:700;
+  background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+}
+.zone-pill.manual{
+  background:var(--bg);border:1px solid var(--line);color:var(--muted);
+}
+
+.compare{display:grid;gap:10px;margin-top:14px}
+@media (min-width:640px){.compare{grid-template-columns:1fr 1fr}}
+.ex{border:1px solid var(--line);border-radius:14px;padding:14px}
+.ex.bad{background:var(--warn-bg);border-color:var(--warn-line)}
+.ex.good{background:var(--pos-bg);border-color:var(--pos-line)}
+.ex .tag{
+  display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;
+  padding:2px 10px;margin-bottom:8px;
+}
+.ex.bad .tag{background:rgba(154,52,18,.12);color:var(--warn-ink)}
+.ex.good .tag{background:rgba(20,83,45,.12);color:var(--pos-ink)}
+.ex p{margin:0;font-size:15px;font-weight:600}
+.ex .strike{text-decoration:line-through;opacity:.72}
+
+.code-card{
+  margin-top:12px;background:var(--code-bg);border:1px solid var(--code-line);
+  border-radius:14px;overflow:hidden;color:var(--code-ink);
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--code-line);
+  font-size:13px;color:var(--code-muted);
+}
+.code-head .fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;color:var(--code-accent)}
+.code-card pre{
+  margin:0;padding:14px;overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.55;color:var(--code-ink);
+  word-break:normal;
+}
+.count{color:var(--muted);font-size:13.5px;margin-top:8px}
+
+.warn-box{background:var(--warn-bg);border-color:var(--warn-line)}
+.warn-box p{margin:6px 0 0;font-size:14.5px}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  background:var(--toast-bg);color:var(--toast-text);font-size:14px;font-weight:600;
+  border-radius:999px;padding:10px 18px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:720px){h1{font-size:34px}section{padding:26px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <a class="back" href="../">← 오늘의 AI 픽 홈</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크모드 전환" aria-pressed="false" title="다크모드 전환">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+
+  <p class="kicker">실전 워크플로우 · 코드 &amp; 미니 스킬</p>
+  <h1>'A가 아니라 B다' 문장은 검사기가 4곳에서 막습니다</h1>
+  <p class="lead">초안에서 아무도 하지 않은 말을 앞에 세워 놓고 뒤집는 'A가 아니라 B다' 구조를 정규식 한 줄로 제목·소제목·볼드·검색 설명 4곳에서 자동 차단합니다. 본문은 문맥 확인이 필요하므로 오류로 막지 않고 사람 확인 목록으로 넘깁니다. (2026-12-31 확인)</p>
+
+  <nav class="quick-nav" aria-label="항목 바로가기">
+    <a href="#rules">1. 교정 규칙 2줄</a>
+    <a href="#code">2. 파이썬 검사 코드</a>
+    <a href="#skill">3. 1파일 미니 스킬</a>
+    <a href="#source">4. 출처</a>
+  </nav>
+
+  <section id="rules">
+    <h2>1. 복붙 교정 규칙 2줄</h2>
+    <p class="note">ChatGPT 맞춤형 지침, Claude 프로젝트 지침, 글 교정 프롬프트에 그대로 붙여 넣고 쓸 수 있습니다.</p>
+    <button type="button" class="copy-all" data-copy-block>교정 규칙 2줄 전체 복사</button>
+    <div class="copy"><p>1) 제목, 소제목, 볼드, 검색 설명에 'A가 아니라 B다' 구조를 쓰지 말고 주장할 B만 바로 쓴다.</p><button type="button" data-copy>복사</button></div>
+    <div class="copy"><p>2) 앞 문장을 부정해 강조하려던 곳에 숫자가 있으면 부정을 빼고 결과 수치만 한 문장으로 적는다.</p><button type="button" data-copy>복사</button></div>
+    <p class="count" data-count></p>
+
+    <div class="zones" aria-label="검사 구역">
+      <span class="zone-pill">차단 1 · 제목</span>
+      <span class="zone-pill">차단 2 · 소제목</span>
+      <span class="zone-pill">차단 3 · 볼드</span>
+      <span class="zone-pill">차단 4 · 검색 설명</span>
+      <span class="zone-pill manual">본문 · 사람 확인</span>
+    </div>
+
+    <h3>영상 속 전후 예시</h3>
+    <div class="compare">
+      <div class="ex bad">
+        <span class="tag">수정 전 · 가짜 반론</span>
+        <p>AI 글쓰기는 <span class="strike">속도의 문제가 아니라</span> 프롬프트의 문제다.</p>
+      </div>
+      <div class="ex good">
+        <span class="tag">수정 후 · 주장만 직서</span>
+        <p>구체적인 기준을 적을수록 AI 글의 품질이 올라간다.</p>
+      </div>
+      <div class="ex bad">
+        <span class="tag">수정 전 · 부정 강조</span>
+        <p>단순한 속도 개선이 아니다</p>
+      </div>
+      <div class="ex good">
+        <span class="tag">수정 후 · 결과 수치</span>
+        <p>응답이 0.3초로 줄었다</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="code">
+    <h2>2. 정규식 코드 스니펫</h2>
+    <p class="note">영상에 나온 실제 발행 검사기 발췌본과, 마크다운 파일에 바로 실행해 볼 수 있는 단독 파이썬 스크립트입니다. 추가 패키지 설치 없이 Python 3 표준 라이브러리만 사용합니다.</p>
+
+    <h3>① 영상 속 원본 발췌 (핵심 3구간)</h3>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="fname">manuscript.py · L129 / L201-204 / L218-219</span>
+        <button type="button" class="btn-sm" data-copy-target="code-excerpt">복사</button>
+      </div>
+      <pre><code id="code-excerpt"># L129: '아니라고' 인용은 제외하고 '아니라'만 탐지
+NOT_A_BUT_B = r"아니라(?!고)"
+
+# L201-204: 제목·소제목·볼드·검색 설명 4곳은 발행 오류로 차단
+for where, texts in (("제목·소제목", headings), ("볼드", bolds), ("검색 설명", [desc])):
+    for s in texts:
+        if re.search(NOT_A_BUT_B, s):
+            rep.errors.append(f"{where}에 'A가 아니라 B' 공식: {s}")
+
+# L218-219: 본문은 문맥 확인이 필요해 사람 확인 목록으로 전달
+for s in snippets(body, NOT_A_BUT_B):
+    rep.manual.append(f"본문 'A가 아니라 B' 여부 확인: …{s}…")</code></pre>
+    </div>
+
+    <h3>② 바로 실행하는 단독 검사기 (Python 3)</h3>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="fname">check_not_a_but_b.py</span>
+        <button type="button" class="btn-sm" data-copy-target="code-standalone">코드 전체 복사</button>
+      </div>
+      <pre><code id="code-standalone">"""마크다운 글에서 'A가 아니라 B다' 패턴을 4곳 차단 + 본문 확인으로 나누어 점검한다."""
+import re
+import sys
+from pathlib import Path
+
+NOT_A_BUT_B = r"아니라(?!고)"
+
+
+def check_markdown(text: str, description: str = "") -&gt; tuple[list[str], list[str]]:
+    errors: list[str] = []
+    manual: list[str] = []
+
+    headings = re.findall(r"^#{1,3}\s+(.+)$", text, re.M)
+    bolds = re.findall(r"\*\*(.+?)\*\*", text)
+
+    for where, items in (("제목·소제목", headings), ("볼드", bolds), ("검색 설명", [description])):
+        for s in items:
+            if s and re.search(NOT_A_BUT_B, s):
+                errors.append(f"[차단] {where}: {s}")
+
+    for m in re.finditer(NOT_A_BUT_B, text):
+        snippet = text[max(0, m.start() - 14) : m.end() + 14].replace("\n", " ")
+        manual.append(f"[사람 확인] 본문: …{snippet}…")
+
+    return errors, manual
+
+
+if __name__ == "__main__":
+    if len(sys.argv) &lt; 2:
+        print("사용법: python check_not_a_but_b.py draft.md [검색설명]")
+        sys.exit(1)
+    md = Path(sys.argv[1]).read_text(encoding="utf-8")
+    desc = sys.argv[2] if len(sys.argv) &gt; 2 else ""
+    errs, checks = check_markdown(md, desc)
+    for line in errs + checks:
+        print(line)
+    sys.exit(1 if errs else 0)</code></pre>
+    </div>
+    <p class="note">실행 예시: <code>python check_not_a_but_b.py draft.md "검색 설명 문장"</code> (차단 항목이 나오면 종료 코드 1 반환)</p>
+  </section>
+
+  <section id="skill">
+    <h2>3. 1파일 미니 스킬 (SKILL.md)</h2>
+    <p class="note">Claude Code, Antigravity, Cursor 등 에이전트 작업 폴더에 <code>.agents/skills/de-ai-not-a-but-b/SKILL.md</code> 파일 1개로 저장하거나, 프로젝트 지침에 통째로 붙여 넣어 사용할 수 있습니다.</p>
+    <div class="btn-row">
+      <button type="button" class="copy-all" data-copy-target="skill-md">SKILL.md 전체 복사</button>
+      <button type="button" class="btn-outline" id="download-skill">SKILL.md 파일 저장</button>
+    </div>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="fname">.agents/skills/de-ai-not-a-but-b/SKILL.md</span>
+        <button type="button" class="btn-sm" data-copy-target="skill-md">복사</button>
+      </div>
+      <pre><code id="skill-md">---
+name: de-ai-not-a-but-b
+description: 한국어 초안에서 가짜 반론형 'A가 아니라 B다' 문장을 점검하고 핵심 주장·수치 중심으로 교정한다.
+---
+
+# 'A가 아니라 B다' 자동 점검 및 교정 규칙
+
+한국어 글의 초안을 검토하거나 다듬을 때 아래 3단계 기준을 적용한다.
+
+## 1. 4개 구역 즉시 수정 (차단 대상)
+제목(`#`), 소제목(`##`, `###`), 볼드(`**...**`), 검색 설명(meta description)에서 `아니라(?!고)` 패턴을 발견하면 반드시 수정한다.
+- 앞의 가짜 반론(A)을 삭제하고 주장하려는 뒷문장(B)만 단정형 사실로 쓴다.
+- 예시: "AI 글쓰기는 속도의 문제가 아니라 프롬프트의 문제다." → "구체적인 기준을 적을수록 AI 글의 품질이 올라간다."
+
+## 2. 수치 포함 문장의 결과 직서
+앞 문장을 부정해 강조하려던 자리에 숫자가 있으면 부정을 빼고 결과 수치를 바로 적는다.
+- 예시: "단순한 속도 개선이 아니다." → "응답이 0.3초로 줄었다."
+
+## 3. 본문 예외 판별 (사람 확인)
+본문 문단에서는 실제 화자나 출처가 분명한 기존 주장을 받아 대조할 때만 유지 후보로 남기고, 그 외 관성적 대비 문장은 1번 규칙으로 고친다. 수정 후 바뀐 문장 전후 목록을 표로 보고한다.</code></pre>
+    </div>
+  </section>
+
+  <section class="warn-box">
+    <h2>본문 예외 기준</h2>
+    <p>본문에서 출처와 화자가 분명한 기존 주장을 받아 짝을 맞출 때는 문장 구조가 자연스러울 수 있습니다. 그래서 제목·소제목·볼드·검색 설명 4곳만 오류로 막고, 본문은 사람 확인 목록으로 넘겨 직접 판단하도록 나누었습니다.</p>
+  </section>
+
+  <section id="source">
+    <h2>4. 출처 및 적용 환경</h2>
+    <p>실제 운영 중인 리서치 블로그 <a href="https://bridge-archive.org" target="_blank" rel="noopener">bridge-archive.org</a>의 발행 전 원고 검사 스크립트(<code>manuscript.py</code>)에서 사용 중인 규칙을 발췌해 공개용으로 정리했습니다. (2026-12-31 확인)</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if(themeBtn){
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      themeBtn.setAttribute("aria-label", dark ? "라이트모드로 전환" : "다크모드로 전환");
+    }
+  }
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("aitp-theme", next); } catch(e){}
+      syncThemeBtn();
+    });
+  }
+  syncThemeBtn();
+
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg){
+    if(!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, btn, doneLabel){
+    function finish(ok){
+      if(ok){
+        showToast("복사됐어요. 그대로 붙여넣으세요.");
+        if(btn){
+          var orig = btn.getAttribute("data-orig") || btn.textContent;
+          btn.setAttribute("data-orig", orig);
+          btn.textContent = doneLabel || "복사됨";
+          btn.classList.add("done");
+          setTimeout(function(){
+            btn.textContent = orig;
+            btn.classList.remove("done");
+          }, 1500);
+        }
+      } else {
+        showToast("복사가 안 됐어요. 길게 눌러 복사해 주세요.");
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ finish(true); },
+        function(){ finish(fallbackCopy(text)); }
+      );
+    } else {
+      finish(fallbackCopy(text));
+    }
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = b.parentElement && b.parentElement.querySelector("p");
+      if(p) copyText(p.innerText, b, "복사됨");
+    });
+  });
+
+  document.querySelectorAll("[data-copy-block]").forEach(function(b){
+    var lines = [];
+    var el = b.nextElementSibling;
+    while(el && el.classList.contains("copy")){
+      var p = el.querySelector("p");
+      if(p) lines.push(p.innerText);
+      el = el.nextElementSibling;
+    }
+    if(el && el.hasAttribute("data-count")){
+      el.textContent = "전체 복사하면 " + lines.join("\n").length + "자예요.";
+    }
+    b.addEventListener("click", function(){
+      copyText(lines.join("\n"), b, "복사됨");
+    });
+  });
+
+  document.querySelectorAll("[data-copy-target]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var target = document.getElementById(b.getAttribute("data-copy-target"));
+      if(target) copyText(target.textContent, b, "복사됨");
+    });
+  });
+
+  var dlBtn = document.getElementById("download-skill");
+  if(dlBtn){
+    dlBtn.addEventListener("click", function(){
+      var src = document.getElementById("skill-md");
+      if(!src) return;
+      var blob = new Blob([src.textContent + "\n"], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "SKILL.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast("SKILL.md 파일을 저장했어요.");
+    });
+  }
+})();
+</script>
+</body>
+</html>

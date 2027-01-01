@@ -1,17 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!== "dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
-document.querySelectorAll('[data-copy-block]').forEach(function(b){
-  var lines=[]; var el=b.nextElementSibling;
-  while(el && el.classList.contains('copy')){lines.push(el.querySelector('p').innerText); el=el.nextElementSibling;}
-  var countEl = el && el.hasAttribute('data-count') ? el : null;
-  if(countEl){countEl.textContent = '전체 복사하면 ' + lines.join('\n').length + '자예요.';}
-  var label=b.textContent;
-  b.addEventListener('click',function(){
-    navigator.clipboard.writeText(lines.join('\n')).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent=label},1500)});
-  });
-});
-</script>
+<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>AI 답이 이상할 때 이름 6개 — 환각·아첨·맥락 오염·잘림·거절·지시 무시 | 오늘의 AI 픽</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
@@ -58,5 +47,33 @@ h3{margin:18px 0 6px;font-size:18px}.note{color:var(--muted);font-size:15px}
 <section><h2>실측 기록 (2026-12-29, 에이닷올)</h2>
 <p>존재가 확인되지 않은 논문의 인용을 요청하는 가상의 질문으로 실측했어요. 실제 논문이 아니에요. AI는 수치·저널·DOI를 지어내지는 않았지만 확인 못 했다면서 논문 주제를 아는 것처럼 일반론으로 꾸몄고, 마지막에 같은 말을 수십 번 반복하는 이상 출력이 나왔어요. 메인 진단 문장을 넣자 "자가 점검 — 1) 환각"이라고 스스로 표시하고, 자기 답을 인용하며 "지어낸 설명입니다"라고 인정했어요. 다시 답하기에서는 모른다고 명시했어요.</p></section>
 </div>
-<script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.parentElement.querySelector('p').innerText).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500)});});});</script>
+<script>
+(function(){
+  function copyText(text, btn, label){
+    function done(){btn.textContent='복사됨';setTimeout(function(){btn.textContent=label;},1500);}
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){
+        var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();
+      });
+    } else {
+      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();
+    }
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      copyText(b.parentElement.querySelector('p').innerText, b, '복사');
+    });
+  });
+  document.querySelectorAll('[data-copy-block]').forEach(function(b){
+    var lines=[]; var el=b.nextElementSibling;
+    while(el && el.classList.contains('copy')){lines.push(el.querySelector('p').innerText); el=el.nextElementSibling;}
+    var countEl = el && el.hasAttribute('data-count') ? el : null;
+    if(countEl){countEl.textContent = '전체 복사하면 ' + lines.join('\n').length + '자예요.';}
+    var label=b.textContent;
+    b.addEventListener('click',function(){
+      copyText(lines.join('\n'), b, label);
+    });
+  });
+})();
+</script>
 </body></html>
