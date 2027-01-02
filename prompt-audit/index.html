@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("aitp-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<meta name="description" content="클로드 코드 규칙 80% 줄인 공식 점검 명령어(/doctor prompt-audit · /claude-api prompt-audit) 복붙 3줄과 3가지 결함 실전 체크리스트.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 88'%3E%3Crect width='92' height='88' rx='18' fill='%23141416'/%3E%3Cpath d='M12 30V16C12 13.8 13.8 12 16 12H30M12 58V72C12 74.2 13.8 76 16 76H28M60 76H72C74.2 76 76 74.2 76 72V58' fill='none' stroke='%237C7C86' stroke-width='5.5' stroke-linecap='square'/%3E%3Cpath d='M21 38.1L44 60.6L82 11.6' fill='none' stroke='%23E8A63A' stroke-width='16.5' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E">
+<title>클로드 코드 규칙 80% 줄인 공식 점검 명령어 | 오늘의 AI 픽</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<style>
+/* 공식 v3 디자인 시스템: pure_studio (Light) + obsidian_stone (Dark) · 보라/청색 0% */
+:root{
+  --page:#FAFAF8;
+  --grid:rgba(220,220,214,0.55);
+  --card:#FFFFFF;
+  --bg:#F3F3EE;
+  --line:#DCDCD6;
+  --ink:#141413;
+  --muted:#686863;
+  --accent:#C84B31;
+  --accent-deep:#A63A23;
+  --accent-soft:rgba(200,75,49,0.10);
+  --accent-ink:#FAFAF8;
+  --positive:#1D6842;
+  --pos-bg:#ECF7F1;
+  --pos-line:#B7DFCA;
+  --pos-ink:#14532D;
+  --warn-bg:#FDF4EE;
+  --warn-line:#EED0BE;
+  --warn-ink:#9A3412;
+  --warn-1:#C97A16;
+  --warn-2:#CC5F28;
+  --warn-3:#B83823;
+  --code-bg:#1B1B1D;
+  --code-line:#303036;
+  --code-ink:#F4F4F2;
+  --code-muted:#A8A8B0;
+  --code-accent:#E57355;
+  --code-pos:#5BB98C;
+  --logo-frame:#141413;
+  --logo-check:#C84B31;
+  --toast-bg:#141413;
+  --toast-text:#FAFAF8;
+  --shadow-sm:0 6px 20px rgba(20,20,19,0.05);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --page:#141416;
+  --grid:rgba(46,46,52,0.55);
+  --card:#1E1E21;
+  --bg:#252529;
+  --line:#34343A;
+  --ink:#F4F4F2;
+  --muted:#A2A2AA;
+  --accent:#E8A63A;
+  --accent-deep:#F0BA5C;
+  --accent-soft:rgba(232,166,58,0.14);
+  --accent-ink:#141416;
+  --positive:#5BB98C;
+  --pos-bg:rgba(91,185,140,0.12);
+  --pos-line:rgba(91,185,140,0.34);
+  --pos-ink:#7FD1A8;
+  --warn-bg:rgba(232,166,58,0.09);
+  --warn-line:rgba(232,166,58,0.30);
+  --warn-ink:#E8A63A;
+  --warn-1:#E8A63A;
+  --warn-2:#D98236;
+  --warn-3:#D85A41;
+  --code-bg:#101012;
+  --code-line:#323238;
+  --code-ink:#F4F4F2;
+  --code-muted:#A2A2AA;
+  --code-accent:#E8A63A;
+  --code-pos:#5BB98C;
+  --logo-frame:#7C7C86;
+  --logo-check:#E8A63A;
+  --toast-bg:#F4F4F2;
+  --toast-text:#141416;
+  --shadow-sm:0 10px 28px rgba(0,0,0,0.34);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background-color:var(--page);
+  background-image:
+    linear-gradient(to right,var(--grid) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--grid) 1px,transparent 1px);
+  background-size:54px 54px;
+  font-family:"Paperlogy",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+}
+.wrap{max-width:780px;margin:0 auto;padding:22px 20px 76px}
+
+/* 상단 브랜드 바 (공식 A-2 로고 + 오늘의 AI 픽 홈) */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-home{
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;
+  padding:8px 16px 8px 12px;border-radius:10px;
+  background:var(--card);border:1.5px solid var(--line);
+  color:var(--ink);text-decoration:none;font-weight:800;font-size:16px;
+  letter-spacing:-0.02em;box-shadow:var(--shadow-sm);
+  transition:border-color .15s;
+}
+.brand-home:hover{border-color:var(--accent)}
+.brand-home svg{width:28px;height:27px;display:block;flex-shrink:0}
+.brand-home .back-arrow{color:var(--muted);font-weight:700;margin-right:2px}
+.theme-toggle{
+  width:44px;height:44px;min-height:44px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--card);color:var(--ink);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:var(--shadow-sm);
+}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+.kicker{
+  display:inline-block;margin:26px 0 0;padding:4px 11px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800;
+}
+h1{font-size:32px;line-height:1.22;margin:12px 0 10px;font-weight:800;letter-spacing:-0.03em}
+.lead{color:var(--muted);margin:0;font-size:15.5px}
+
+.quick-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.quick-nav a{
+  display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;
+  border-radius:8px;background:var(--card);border:1.5px solid var(--line);
+  color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;
+}
+.quick-nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+section{
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:22px;margin-top:20px;scroll-margin-top:20px;box-shadow:var(--shadow-sm);
+}
+h2{margin:0 0 10px;font-size:21px;font-weight:800;letter-spacing:-0.02em}
+h3{margin:18px 0 8px;font-size:17px;font-weight:800}
+.note{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+a{color:var(--accent-deep);font-weight:700}
+
+.copy{
+  display:flex;gap:10px;align-items:center;background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;
+}
+.copy .copy-body{flex:1;min-width:0}
+.copy p{
+  margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:15px;font-weight:700;color:var(--ink);word-break:break-all;
+}
+.copy .desc{display:block;margin-top:3px;font-size:13.5px;color:var(--muted);font-family:inherit;font-weight:400}
+.copy button,.btn-sm{
+  flex:none;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);
+  font-family:inherit;font-size:13.5px;font-weight:800;padding:8px 15px;
+  cursor:pointer;min-height:36px;
+}
+.copy button.done,.btn-sm.done,.copy-all.done{background:var(--positive);color:#FFFFFF}
+.copy-all{
+  display:block;width:100%;border:0;border-radius:10px;background:var(--accent);
+  color:var(--accent-ink);font-family:inherit;font-size:16px;font-weight:800;
+  padding:13px 18px;margin-top:12px;cursor:pointer;min-height:46px;
+}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn-row .copy-all{flex:1 1 220px;margin-top:0}
+.btn-outline{
+  flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center;
+  min-height:46px;padding:12px 16px;border-radius:10px;
+  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+  font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+}
+
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.zone-pill{
+  padding:5px 12px;border-radius:8px;font-size:13.5px;font-weight:700;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--bg);border:1px solid var(--line);color:var(--ink);
+}
+.zone-pill.mem{
+  font-family:inherit;background:var(--pos-bg);border-color:var(--pos-line);color:var(--pos-ink);
+}
+
+/* S3 경고 3단 톤 에스컬레이션 적용 */
+.check-list{display:grid;gap:12px;margin-top:14px}
+.check-item{
+  border:1.5px solid var(--line);border-left:5px solid var(--warn-1);
+  border-radius:10px;background:var(--bg);padding:14px 16px;
+}
+.check-item.w2{border-left-color:var(--warn-2)}
+.check-item.w3{border-left-color:var(--warn-3)}
+.check-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.check-no{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;height:24px;padding:0 8px;border-radius:6px;
+  background:var(--warn-1);color:var(--accent-ink);font-size:12.5px;font-weight:800;
+}
+.check-item.w2 .check-no{background:var(--warn-2)}
+.check-item.w3 .check-no{background:var(--warn-3);color:#FAFAF8}
+.check-tag{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;font-weight:700;color:var(--warn-1);
+}
+.check-item.w2 .check-tag{color:var(--warn-2)}
+.check-item.w3 .check-tag{color:var(--warn-3)}
+.check-title{margin:6px 0 4px;font-size:16.5px;font-weight:800;color:var(--ink)}
+.check-desc{margin:0;font-size:14.5px;color:var(--muted)}
+
+.compare{display:grid;gap:10px;margin-top:14px}
+@media (min-width:640px){.compare{grid-template-columns:1fr 1fr}}
+.ex{border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.ex.bad{background:var(--warn-bg);border-color:var(--warn-line)}
+.ex.good{background:var(--pos-bg);border-color:var(--pos-line)}
+.ex .tag{
+  display:inline-block;font-size:12.5px;font-weight:800;border-radius:6px;
+  padding:2px 9px;margin-bottom:8px;
+}
+.ex.bad .tag{background:var(--accent-soft);color:var(--warn-ink)}
+.ex.good .tag{background:rgba(29,104,66,0.14);color:var(--pos-ink)}
+.ex p{margin:0;font-size:14.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+
+.code-card{
+  margin-top:12px;background:var(--code-bg);border:1.5px solid var(--code-line);
+  border-radius:12px;overflow:hidden;color:var(--code-ink);
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--code-line);
+  font-size:13px;color:var(--code-muted);
+}
+.code-head .fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;color:var(--code-accent)}
+.code-card pre{
+  margin:0;padding:14px;overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.58;color:var(--code-ink);
+  word-break:normal;
+}
+.diff-del{color:var(--code-accent)}
+.diff-add{color:var(--code-pos)}
+.count{color:var(--muted);font-size:13.5px;margin-top:8px}
+
+.warn-box{background:var(--warn-bg);border-color:var(--warn-line)}
+.warn-box p{margin:6px 0 0;font-size:14.5px}
+
+ul.sources{margin:10px 0 0;padding-left:20px;font-size:14.5px}
+ul.sources li{padding:4px 0}
+ul.sources a{word-break:break-all}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  background:var(--toast-bg);color:var(--toast-text);font-size:14px;font-weight:700;
+  border-radius:10px;padding:10px 18px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:720px){h1{font-size:38px}section{padding:26px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <a class="brand-home" href="../">
+      <span class="back-arrow" aria-hidden="true">←</span>
+      <svg viewBox="6 4 82 78" fill="none" aria-hidden="true">
+        <path d="M12 30V16C12 13.8 13.8 12 16 12H30" stroke="var(--logo-frame)" stroke-width="5.5" stroke-linecap="square"/>
+        <path d="M12 58V72C12 74.2 13.8 76 16 76H28" stroke="var(--logo-frame)" stroke-width="5.5" stroke-linecap="square"/>
+        <path d="M60 76H72C74.2 76 76 74.2 76 72V58" stroke="var(--logo-frame)" stroke-width="5.5" stroke-linecap="square"/>
+        <path d="M21 38.1L44 60.6L82 11.6" stroke="var(--logo-check)" stroke-width="16.5" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4"/>
+      </svg>
+      <span>오늘의 AI 픽</span>
+    </a>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크모드 전환" aria-pressed="false" title="다크모드 전환">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+
+  <p class="kicker">실전 워크플로우 · Claude Code 공식 기능</p>
+  <h1>클로드 코드 규칙 80% 줄인 공식 점검 명령어</h1>
+  <p class="lead">Anthropic이 최신 모델에서 클로드 코드 내부 시스템 프롬프트의 80% 이상을 덜어냈는데도 코딩 평가 성능 손실이 없었습니다. 직접 쌓아 둔 지침과 스킬도 같은 기준으로 정리하는 공식 명령어 3줄과 실전 체크리스트를 모았습니다. (2027-01-02 공식 문서 원문 확인)</p>
+
+  <nav class="quick-nav" aria-label="항목 바로가기">
+    <a href="#commands">1. 복붙 명령어 3줄</a>
+    <a href="#checklist">2. 실전 체크리스트</a>
+    <a href="#diff">3. Diff 안전 확인</a>
+    <a href="#source">4. 공식 출처</a>
+  </nav>
+
+  <section id="commands">
+    <h2>1. 복붙 명령어 3줄</h2>
+    <p class="note">Claude Code 터미널에서 그대로 복사해 실행할 수 있습니다. 1번은 내 설정·메모리 점검, 2번은 직접 만든 Claude API 앱 프롬프트 점검, 3번은 점검 전 Git 변경 상태 확인용입니다.</p>
+    <button type="button" class="copy-all" data-copy-block>복붙 명령어 3줄 전체 복사</button>
+    <div class="copy">
+      <div class="copy-body">
+        <p>/doctor prompt-audit</p>
+        <span class="desc">내 프로젝트 지침(CLAUDE.md · AGENTS.md · 스킬 · 명령어 · 저장 메모리) 일괄 점검</span>
+      </div>
+      <button type="button" data-copy>복사</button>
+    </div>
+    <div class="copy">
+      <div class="copy-body">
+        <p>/claude-api prompt-audit</p>
+        <span class="desc">직접 만든 Claude API 앱의 시스템 프롬프트·도구 설명 별도 점검</span>
+      </div>
+      <button type="button" data-copy>복사</button>
+    </div>
+    <div class="copy">
+      <div class="copy-body">
+        <p>git status</p>
+        <span class="desc">점검 실행 전 현재 작업 폴더와 설정 파일 변경 이력 먼저 확인</span>
+      </div>
+      <button type="button" data-copy>복사</button>
+    </div>
+    <p class="count" data-count></p>
+
+    <h3><code>/doctor prompt-audit</code> 자동 점검 범위</h3>
+    <div class="zones" aria-label="점검 범위">
+      <span class="zone-pill">CLAUDE.md</span>
+      <span class="zone-pill">AGENTS.md</span>
+      <span class="zone-pill">.claude/skills/</span>
+      <span class="zone-pill">.claude/commands/</span>
+      <span class="zone-pill mem">저장된 메모리 · 문체 규칙</span>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <h2>2. Diff 승인 전 실전 체크리스트 3가지</h2>
+    <p class="note">공식 점검기가 보고서를 띄웠을 때 아래 3가지 기준으로 덜어낼 규칙과 남길 규칙을 빠르게 구분할 수 있습니다.</p>
+
+    <div class="check-list">
+      <div class="check-item w1">
+        <div class="check-head">
+          <span class="check-no">01</span>
+          <span class="check-tag">OVER-SCAFFOLDING</span>
+        </div>
+        <div class="check-title">구형 모델용 과잉 규칙</div>
+        <p class="check-desc"><code>CRITICAL</code>, <code>MUST</code>, 매 단계 강제 재확인처럼 예전 모델의 실수를 억지로 누르던 장황한 강조 문구입니다. 최신 모델에서는 오히려 판단을 경직시킬 수 있어 핵심 기준만 남기고 줄입니다.</p>
+      </div>
+
+      <div class="check-item w2">
+        <div class="check-head">
+          <span class="check-no">02</span>
+          <span class="check-tag">STALE REFERENCE</span>
+        </div>
+        <div class="check-title">사라진 파일·명령 경로</div>
+        <p class="check-desc">이미 삭제했거나 이름을 바꾼 스크립트·폴더·CLI 명령어를 계속 참조하는 죽은 안내입니다. 실제 존재하는 경로로 갱신하거나 항목을 제거합니다.</p>
+      </div>
+
+      <div class="check-item w3">
+        <div class="check-head">
+          <span class="check-no">03</span>
+          <span class="check-tag">RULE CONFLICT</span>
+        </div>
+        <div class="check-title">서로 충돌하는 지시</div>
+        <p class="check-desc">전역 규칙(<code>~/.claude/CLAUDE.md</code>)과 프로젝트 규칙(<code>./CLAUDE.md</code>), 혹은 저장된 메모리 속 문체 규칙이 서로 반대 지시를 내리는 모순입니다. 우선순위를 하나로 정리합니다.</p>
+      </div>
+    </div>
+
+    <h3>그대로 보관·복사하는 점검 체크리스트 (Markdown)</h3>
+    <div class="btn-row">
+      <button type="button" class="copy-all" data-copy-target="checklist-md">체크리스트 전체 복사</button>
+      <button type="button" class="btn-outline" id="download-checklist">체크리스트 .md 저장</button>
+    </div>
+    <div class="code-card">
+      <div class="code-head">
+        <span class="fname">prompt-audit-checklist.md</span>
+        <button type="button" class="btn-sm" data-copy-target="checklist-md">복사</button>
+      </div>
+      <pre><code id="checklist-md"># Claude Code 규칙 정리 체크리스트
+
+## 1) 실행 명령어
+- 프로젝트 지침·스킬·메모리 점검: `/doctor prompt-audit`
+- Claude API 앱 프롬프트·도구 설명 점검: `/claude-api prompt-audit`
+- 실행 전 변경 상태 확인: `git status`
+
+## 2) Diff 검토 3단계
+- [ ] **과잉 규칙 제거**: CRITICAL / MUST / 불필요한 단계 강요 문구 축소
+- [ ] **죽은 경로 정리**: 삭제·변경된 파일, 폴더, 명령어 참조 제거 또는 갱신
+- [ ] **규칙 충돌 해소**: 전역 규칙(~/.claude/CLAUDE.md), 프로젝트 규칙(./CLAUDE.md), 저장 메모리 간 모순 통일
+
+## 3) 반드시 유지할 항목 (덮어쓰기 전 확인)
+- [ ] 커밋·푸시 금지, 프로덕션 DB 삭제 차단 등 팀·프로젝트 필수 안전 가드
+- [ ] 외부 API 경로·도메인 불변 규격 등 코드만으로 추론할 수 없는 고유 규칙</code></pre>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>3. 승인 전엔 안 고친다 (Diff 안전 확인 예시)</h2>
+    <p class="note"><code>/doctor prompt-audit</code>은 지침 파일을 바로 덮어쓰지 않고 수정 제안(Diff)만 먼저 보여 줍니다. 필요한 제안만 선택해 반영할 수 있습니다.</p>
+
+    <div class="code-card">
+      <div class="code-head">
+        <span class="fname">PROPOSED DIFF · CLAUDE.md</span>
+        <button type="button" class="btn-sm" data-copy-target="diff-sample">복사</button>
+      </div>
+      <pre><code id="diff-sample"><span class="diff-del">- CRITICAL: MUST double-check every step before answering</span>
+<span class="diff-add">+ Verify modified files before concluding</span></code></pre>
+    </div>
+
+    <div class="compare">
+      <div class="ex bad">
+        <span class="tag">수정 전 · 과잉 강요</span>
+        <p>CRITICAL: MUST double-check every step</p>
+      </div>
+      <div class="ex good">
+        <span class="tag">수정 후 · 담백한 기준</span>
+        <p>Verify modified files before concluding</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="warn-box">
+    <h2>반영 전 꼭 챙길 안전 원칙</h2>
+    <p>자동 제안이라도 프로젝트 고유의 보안 규칙(비밀키 보호, 커밋 전 승인, 프로덕션 데이터 보호)이나 도메인 불변 규칙은 그대로 유지하세요. 모델 버릇을 억지로 누르던 군더더기 문구와 죽은 경로만 걷어내는 것이 가장 안전합니다.</p>
+  </section>
+
+  <section id="source">
+    <h2>4. 공식 원문 출처</h2>
+    <ul class="sources">
+      <li>Anthropic 공식 블로그 (2026-12-08, Lance Martin · 시스템 프롬프트 over 80% 제거): <a href="https://claude.dev/blog/unhobbling-agent-harnesses/" target="_blank" rel="noopener">https://claude.dev/blog/unhobbling-agent-harnesses/</a></li>
+      <li>Claude Code 공식 명령어 문서 (<code>/doctor prompt-audit</code> · <code>/claude-api prompt-audit</code>): <a href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener">https://code.claude.com/docs/en/commands</a></li>
+      <li>GitHub 공식 변경 기록 (저장된 메모리 속 글쓰기 규칙 점검 개선 포함): <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener">https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md</a></li>
+    </ul>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if(themeBtn){
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      themeBtn.setAttribute("aria-label", dark ? "라이트모드로 전환" : "다크모드로 전환");
+    }
+  }
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("aitp-theme", next); } catch(e){}
+      syncThemeBtn();
+    });
+  }
+  syncThemeBtn();
+
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg){
+    if(!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, btn, doneLabel){
+    function finish(ok){
+      if(ok){
+        showToast("복사됐어요. 그대로 붙여넣으세요.");
+        if(btn){
+          var orig = btn.getAttribute("data-orig") || btn.textContent;
+          btn.setAttribute("data-orig", orig);
+          btn.textContent = doneLabel || "복사됨";
+          btn.classList.add("done");
+          setTimeout(function(){
+            btn.textContent = orig;
+            btn.classList.remove("done");
+          }, 1500);
+        }
+      } else {
+        showToast("복사가 안 됐어요. 길게 눌러 복사해 주세요.");
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ finish(true); },
+        function(){ finish(fallbackCopy(text)); }
+      );
+    } else {
+      finish(fallbackCopy(text));
+    }
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = b.parentElement && b.parentElement.querySelector("p");
+      if(p) copyText(p.innerText, b, "복사됨");
+    });
+  });
+
+  document.querySelectorAll("[data-copy-block]").forEach(function(b){
+    var lines = [];
+    var el = b.nextElementSibling;
+    while(el && el.classList.contains("copy")){
+      var p = el.querySelector("p");
+      if(p) lines.push(p.innerText);
+      el = el.nextElementSibling;
+    }
+    if(el && el.hasAttribute("data-count")){
+      el.textContent = "명령어 3줄 전체 복사 (" + lines.join("\n").length + "자)";
+    }
+    b.addEventListener("click", function(){
+      copyText(lines.join("\n"), b, "복사됨");
+    });
+  });
+
+  document.querySelectorAll("[data-copy-target]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var target = document.getElementById(b.getAttribute("data-copy-target"));
+      if(target) copyText(target.textContent, b, "복사됨");
+    });
+  });
+
+  var dlBtn = document.getElementById("download-checklist");
+  if(dlBtn){
+    dlBtn.addEventListener("click", function(){
+      var src = document.getElementById("checklist-md");
+      if(!src) return;
+      var blob = new Blob([src.textContent + "\n"], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "prompt-audit-checklist.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast("체크리스트 .md 파일을 저장했어요.");
+    });
+  }
+})();
+</script>
+</body>
+</html>
